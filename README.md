@@ -1,0 +1,19 @@
+# Kalpé Finance
+
+Projet individuel de DIENG FADILOU: application web multi-utilisateurs qui importe des relevés simulés (Wave, Orange Money, banque), classe les dépenses, apprend des corrections et prévoit le budget du mois suivant.
+
+**État :** projet démarré le 24 décembre 2026, application pas encore développée.
+
+## Données
+Décompresser l'archive fournie `kalpe_datasets.zip` dans `data/`, ce qui donne `data/kalpe_datasets/`. Ce dossier est ignoré par Git. Toutes les données sont synthétiques.
+
+## Installation et lancement
+À compléter (5 commandes au plus).
+
+## Compte de démonstration
+À compléter.
+
+## Usage des outils d'IA
+| Outil | Usage | Parties concernées |
+|---|---|---|
+| Claude (Anthropic) | Lecture du sujet, planning, premières pistes d'audit, rédaction des fichiers de départ | README.md, .gitignore, .env.example |
