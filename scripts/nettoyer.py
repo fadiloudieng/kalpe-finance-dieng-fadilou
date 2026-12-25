@@ -22,6 +22,13 @@ fr = pd.to_datetime(df["date_heure"], format="%d/%m/%Y %H:%M", errors="coerce")
 df["date_heure"] = iso.fillna(fr)
 print("Dates illisibles :", df["date_heure"].isna().sum())
 print("Période :", df["date_heure"].min(), "->", df["date_heure"].max())
+# 5. Montants négatifs : erreur de signe, "sens" donne la direction
+df["montant_fcfa"] = df["montant_fcfa"].abs()
+
+# 6. Montants extrêmes : signalés, pas supprimés
+mediane = df.groupby(["user_id", "type_operation"])["montant_fcfa"].transform("median")
+df["montant_suspect"] = df["montant_fcfa"] > 30 * mediane
+print("Montants suspects :", df["montant_suspect"].sum())
 df.to_csv("data/transactions_propres.csv", index=False)
 
 print("Lignes :", len(df))
