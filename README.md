@@ -16,4 +16,4 @@ Décompresser l'archive fournie `kalpe_datasets.zip` dans `data/`, ce qui donne 
 ## Usage des outils d'IA
 | Outil | Usage | Parties concernées |
 |---|---|---|
-| Claude (Anthropic) | Lecture du sujet, planning, premières pistes d'audit, rédaction des fichiers de départ | README.md, .gitignore, .env.example, scripts/audit.py, requirements.txt|
+| Claude (Anthropic) | Lecture du sujet, planning, premières pistes d'audit, rédaction des fichiers de départ | README.md, .gitignore, .env.example, scripts/audit.py, requirements.txt, scripts/nettoyer.py|
