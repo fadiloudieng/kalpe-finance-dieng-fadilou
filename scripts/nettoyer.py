@@ -16,7 +16,12 @@ df["source"] = df["source"].replace({
 
 # 3. Libellé vide : texte vide, la ligne est gardée
 df["libelle"] = df["libelle"].fillna("")
-
+# 4. Deux formats de date : on les lit séparément
+iso = pd.to_datetime(df["date_heure"], format="%Y-%m-%d %H:%M:%S", errors="coerce")
+fr = pd.to_datetime(df["date_heure"], format="%d/%m/%Y %H:%M", errors="coerce")
+df["date_heure"] = iso.fillna(fr)
+print("Dates illisibles :", df["date_heure"].isna().sum())
+print("Période :", df["date_heure"].min(), "->", df["date_heure"].max())
 df.to_csv("data/transactions_propres.csv", index=False)
 
 print("Lignes :", len(df))
