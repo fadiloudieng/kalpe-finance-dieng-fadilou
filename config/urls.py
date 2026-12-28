@@ -3,9 +3,11 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
 from comptes import views
+from depenses import views as depenses_views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("transactions/<int:pk>/", depenses_views.detail, name="transaction"),
     path("", views.accueil, name="accueil"),
     path("inscription/", views.inscription, name="inscription"),
     path("connexion/", LoginView.as_view(), name="login"),
