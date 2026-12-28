@@ -20,3 +20,7 @@ def main():
 
 if __name__ == '__main__':
     main()
+# Comptes
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "accueil"
+LOGOUT_REDIRECT_URL = "login"
