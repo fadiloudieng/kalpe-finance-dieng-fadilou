@@ -1,0 +1,8 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Kalpé Finance</title>
+<h1>Bonjour {{ user.username }}</h1>
+<form method="post" action="{% url 'logout' %}">
+  {% csrf_token %}
+  <button>Se déconnecter</button>
+</form>

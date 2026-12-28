@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Connexion</title>
+<h1>Se connecter</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button>Se connecter</button>
+</form>
+<a href="{% url 'inscription' %}">Créer un compte</a>

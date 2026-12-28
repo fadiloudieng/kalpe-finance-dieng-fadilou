@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Inscription</title>
+<h1>Créer un compte</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ formulaire.as_p }}
+  <button>S'inscrire</button>
+</form>
+<a href="{% url 'login' %}">J'ai déjà un compte</a>
