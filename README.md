@@ -17,4 +17,4 @@ Décompresser l'archive fournie `kalpe_datasets.zip` dans `data/`, ce qui donne 
 | Outil | Usage | Parties concernées |
 |---|---|---|
 | Claude (Anthropic) | Lecture du sujet, planning, premières pistes d'audit, rédaction des fichiers de départ | README.md, .gitignore, .env.example, scripts/audit.py, requirements.txt, scripts/nettoyer.py, docs/audit.md, scripts/explorer.py, docs/exploration.md, config/settings.py|
-| Claude (Anthropic) | Code, tests et explications | comptes/, depenses/, config/urls.py, config/settings.py, depenses/regles.py, scripts/evaluer_regles.py |
+| Claude (Anthropic) | Code, tests et explications | comptes/, depenses/, config/urls.py, config/settings.py, depenses/regles.py, scripts/evaluer_regles.py, scripts/entrainer_modele.py, categories_test.csv |
