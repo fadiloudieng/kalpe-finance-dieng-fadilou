@@ -12,4 +12,5 @@
   <p>Ajoutées : {{ b.nouvelles }}. Déjà présentes : {{ b.deja }}. Rejetées : {{ b.rejets|length }}.</p>
   <ul>{% for numero, motif in b.rejets %}<li>Ligne {{ numero }} : {{ motif }}</li>{% endfor %}</ul>
 {% endfor %}
+<a href="{% url 'liste' %}">Voir mes transactions</a>
 <a href="{% url 'accueil' %}">Retour</a>

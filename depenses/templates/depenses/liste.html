@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Mes transactions</title>
+<h1>Mes transactions (200 dernières)</h1>
+<table border="1" cellpadding="6">
+  <tr><th>Date</th><th>Libellé</th><th>Montant (FCFA)</th><th>Sens</th><th>Catégorie</th><th>Confiance (0 à 1)</th></tr>
+  {% for t in transactions %}
+  <tr><td>{{ t.date_heure|date:"d/m/Y" }}</td><td>{{ t.libelle }}</td><td>{{ t.montant_fcfa }}</td>
+      <td>{{ t.sens }}</td><td>{{ t.categorie }}</td><td>{{ t.confiance|floatformat:2 }}</td></tr>
+  {% empty %}
+  <tr><td colspan="6">Aucune transaction.</td></tr>
+  {% endfor %}
+</table>
+<a href="{% url 'accueil' %}">Retour</a>

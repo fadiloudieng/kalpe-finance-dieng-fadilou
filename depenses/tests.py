@@ -42,3 +42,12 @@ class ImportTests(TestCase):
         reponse = self.envoyer(lignes)
         self.assertEqual(Transaction.objects.count(), 1)
         self.assertContains(reponse, "Ligne 3")
+
+
+class ClassementTests(TestCase):
+    def test_import_donne_une_categorie(self):
+        self.client.force_login(User.objects.create_user("awa"))
+        texte = "Transaction ID,Timestamp,Description,Amount,Currency\nWV9,2026-03-01T10:00:00Z,loyer mars,-50000,XOF\n"
+        self.client.post("/importer/", {"releves": SimpleUploadedFile("w.csv", texte.encode())})
+        self.assertEqual(Transaction.objects.get().categorie, "LOGEM")
+        self.assertContains(self.client.get("/transactions/"), "LOGEM")
