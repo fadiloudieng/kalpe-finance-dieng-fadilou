@@ -12,6 +12,7 @@ class Transaction(models.Model):
     montant_fcfa = models.PositiveBigIntegerField()
     sens = models.CharField(max_length=6)
     categorie = models.CharField(max_length=10, blank=True)
+    confiance = models.FloatField(null=True, blank=True)
     # Signature de l'opération, pour ne pas l'importer deux fois (EF4)
     empreinte = models.CharField(max_length=64)
 
