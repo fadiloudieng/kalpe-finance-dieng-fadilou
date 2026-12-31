@@ -4,7 +4,8 @@ from functools import lru_cache
 import joblib
 from django.conf import settings
 
-from .models import Transaction
+from .corrections import categorie_apprise
+from .models import Correction, Transaction
 from .regles import categoriser, normaliser
 
 
@@ -48,4 +49,14 @@ def classer(utilisateur):
             meilleure = probas.argmax()
             t.categorie = modele.classes_[meilleure]
             t.confiance = float(probas[meilleure])
+    # Les corrections de l'utilisateur passent avant le modèle
+    corrections = list(
+        Correction.objects.filter(utilisateur=utilisateur)
+        .order_by("date", "pk")
+        .values_list("commerce", "categorie")
+    )
+    for t in a_classer:
+        apprise = categorie_apprise(t.libelle, corrections)
+        if apprise:
+            t.categorie, t.confiance = apprise, 1.0
     Transaction.objects.bulk_update(a_classer, ["categorie", "confiance"])

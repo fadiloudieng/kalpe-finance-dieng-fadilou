@@ -21,3 +21,11 @@ class Transaction(models.Model):
             models.UniqueConstraint(fields=["utilisateur", "empreinte"], name="transaction_unique"),
         ]
         indexes = [models.Index(fields=["utilisateur", "date_heure"])]
+
+
+class Correction(models.Model):
+    # Une correction ne vaut que pour l'utilisateur qui l'a faite (EF6)
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    commerce = models.CharField(max_length=255)
+    categorie = models.CharField(max_length=10)
+    date = models.DateTimeField(auto_now_add=True)

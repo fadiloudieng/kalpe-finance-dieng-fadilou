@@ -9,6 +9,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("transactions/<int:pk>/", depenses_views.detail, name="transaction"),
     path("transactions/", depenses_views.liste, name="liste"),
+    path("transactions/<int:pk>/corriger/", depenses_views.corriger, name="corriger"),
     path("importer/", depenses_views.importer, name="importer"),
     path("", views.accueil, name="accueil"),
     path("inscription/", views.inscription, name="inscription"),

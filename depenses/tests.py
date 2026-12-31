@@ -51,3 +51,19 @@ class ClassementTests(TestCase):
         self.client.post("/importer/", {"releves": SimpleUploadedFile("w.csv", texte.encode())})
         self.assertEqual(Transaction.objects.get().categorie, "LOGEM")
         self.assertContains(self.client.get("/transactions/"), "LOGEM")
+
+
+class CorrectionTests(TestCase):
+    def importer(self, utilisateur, numero, libelle):
+        self.client.force_login(utilisateur)
+        texte = f"Transaction ID,Timestamp,Description,Amount,Currency\n{numero},2026-03-01T10:00:00Z,{libelle},-500,XOF\n"
+        self.client.post("/importer/", {"releves": SimpleUploadedFile("w.csv", texte.encode())})
+        return Transaction.objects.get(utilisateur=utilisateur, libelle=libelle)
+
+    def test_correction_apprise_pour_cet_utilisateur_seulement(self):
+        awa = User.objects.create_user("awa")
+        binta = User.objects.create_user("binta")
+        t = self.importer(awa, "A1", "Achat Tangana Sy")
+        self.client.post(f"/transactions/{t.pk}/corriger/", {"categorie": "HABILL"})
+        self.assertEqual(self.importer(awa, "A2", "CB TANGANA SY").categorie, "HABILL")
+        self.assertNotEqual(self.importer(binta, "B1", "CB TANGANA SY").categorie, "HABILL")
