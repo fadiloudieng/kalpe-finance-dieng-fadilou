@@ -1,0 +1,21 @@
+libelle,type_operation,montant_fcfa,categorie,prevu
+Station Shop Baobab Ouakam,paiement_marchand,1550,RESTO,TRANSP
+transfert à cheikh d.,transfert_envoye,3400,TRANSP,FAMILLE
+Envoi 78*****60,transfert_envoye,28000,LOGEM,FAMILLE
+Paiement Marketplace Jaay,paiement_marchand,2600,HABILL,LOISIR
+Envoi 77*****93,transfert_envoye,7500,TRANSP,FAMILLE
+CB BOUCHERIE RUFISQUE 8,paiement_marchand,3000,RESTO,ALIM
+CB Chez Modou 3,paiement_marchand,3300,TRANSP,RESTO
+Chez Babacar 6 Pikine,paiement_marchand,25000,TRANSP,ALIM
+CB STATION SHOP BAOBAB,paiement_marchand,2500,RESTO,TRANSP
+Groupe Mendy,paiement_marchand,6900,ALIM,LOISIR
+PAIEMENT ESPACE PIKINE 6,paiement_marchand,9200,RESTO,TRANSP
+Rokhaya Business 8 Ngor,paiement_marchand,8200,LOISIR,RESTO
+POISSON ALIOUNE L.,transfert_envoye,6000,EDUC,ALIM
+Reçu de Khady G.,transfert_recu,30000,TELECOM,REVENU
+Paiement Station Shop Baobab,paiement_marchand,3300,RESTO,TRANSP
+TAXI FAYE 5 MÉDINA,paiement_marchand,3500,EDUC,TRANSP
+Keur Omar 5 Keur-Massar,paiement_marchand,5000,ALIM,RESTO
+LaboNgor 7,paiement_marchand,21500,LOISIR,ALIM
+Paiement Ets Cissé 2,paiement_marchand,4200,ALIM,TRANSP
+Marketplace Jaay Liberté,paiement_marchand,28500,HABILL,LOISIR
