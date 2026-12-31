@@ -1,3 +1,5 @@
+from statistics import median
+
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -6,6 +8,7 @@ from django.views.decorators.http import require_POST
 from .classer import classer
 from .corrections import commerce
 from .importer import lire_releve
+from .prevision import CATEGORIES_DEPENSE, prevoir
 from .models import Correction, Transaction
 
 CATEGORIES = (
@@ -58,3 +61,40 @@ def corriger(request, pk):
         t.categorie, t.confiance = categorie, 1.0
         t.save(update_fields=["categorie", "confiance"])
     return redirect("liste")
+
+
+@login_required
+def budget(request):
+    classer(request.user)
+    debits = list(
+        Transaction.objects.filter(
+            utilisateur=request.user, sens="debit", categorie__in=CATEGORIES_DEPENSE
+        ).values_list("date_heure", "categorie", "montant_fcfa")
+    )
+    if not debits:
+        return render(request, "depenses/budget.html", {"lignes": []})
+
+    # Un mois est numéroté année * 12 + (mois - 1) pour ne sauter aucun mois vide
+    def numero(date):
+        return date.year * 12 + date.month - 1
+
+    premier = min(numero(d) for d, _, _ in debits)
+    dernier = max(numero(d) for d, _, _ in debits)
+    lignes = []
+    for categorie in CATEGORIES_DEPENSE:
+        montants = [m for _, c, m in debits if c == categorie]
+        # Montant aberrant : plus de 30 fois la médiane de la catégorie
+        limite = 30 * median(montants) if montants else 0
+        totaux = [0] * (dernier - premier + 1)
+        for date, c, montant in debits:
+            if c == categorie and montant <= limite:
+                totaux[numero(date) - premier] += montant
+        lignes.append((categorie, prevoir(totaux)))
+
+    annee, mois = divmod(dernier + 1, 12)
+    return render(request, "depenses/budget.html", {
+        "lignes": lignes,
+        "total": sum(montant for _, montant in lignes),
+        "mois": f"{mois + 1:02d}/{annee}",
+        "nb_mois": min(dernier - premier + 1, 12),
+    })

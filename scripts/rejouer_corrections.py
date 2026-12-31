@@ -20,6 +20,6 @@ for c in df.itertuples():
     couples.add(couple)
     memoire[c.user_id].append((commerce(c.libelle), c.categorie_corrigee))
 
-pd.DataFrame(propositions, columns=["transaction_id", "categorie_proposee"]).to_csv("corrections_rejeu.csv", index=False)
+pd.DataFrame(propositions, columns=["transaction_id", "categorie_proposee"]).to_csv("predictions/corrections_rejeu.csv", index=False)
 print(f"{len(propositions)} lignes écrites")
 print(f"Taux d'apprentissage : {justes / notees:.3f} sur {notees} corrections")

@@ -46,5 +46,5 @@ joblib.dump(modele, "data/modele.joblib", compress=3)
 test = pd.read_csv("data/kalpe_datasets/transactions_test.csv")
 pd.DataFrame(
     {"transaction_id": test["transaction_id"], "categorie_predite": modele.predict(texte(test))}
-).to_csv("categories_test.csv", index=False)
+).to_csv("predictions/categories_test.csv", index=False)
 print("categories_test.csv :", len(test), "lignes")

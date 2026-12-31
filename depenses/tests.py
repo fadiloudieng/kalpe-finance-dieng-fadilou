@@ -1,9 +1,12 @@
+from datetime import datetime, timezone as dt_timezone
+
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.utils import timezone
 
 from .models import Transaction
+from .prevision import prevoir
 
 
 class CloisonnementTests(TestCase):
@@ -67,3 +70,20 @@ class CorrectionTests(TestCase):
         self.client.post(f"/transactions/{t.pk}/corriger/", {"categorie": "HABILL"})
         self.assertEqual(self.importer(awa, "A2", "CB TANGANA SY").categorie, "HABILL")
         self.assertNotEqual(self.importer(binta, "B1", "CB TANGANA SY").categorie, "HABILL")
+
+
+class PrevisionTests(TestCase):
+    def test_mediane_des_douze_derniers_mois(self):
+        self.assertEqual(prevoir([999999] + [100] * 11 + [5000]), 100)
+
+    def test_budget_du_mois_suivant(self):
+        awa = User.objects.create_user("awa")
+        Transaction.objects.create(
+            utilisateur=awa, date_heure=datetime(2026, 6, 5, tzinfo=dt_timezone.utc), source="Wave",
+            type_operation="inconnu", libelle="loyer", montant_fcfa=50000, sens="debit",
+            categorie="LOGEM", empreinte="x",
+        )
+        self.client.force_login(awa)
+        reponse = self.client.get("/budget/")
+        self.assertContains(reponse, "07/2026")
+        self.assertEqual(reponse.context["total"], 50000)

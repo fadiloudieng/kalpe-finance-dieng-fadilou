@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Budget prévu</title>
+{% if lignes %}
+<h1>Dépenses prévues pour {{ mois }}</h1>
+<table border="1" cellpadding="6">
+  <tr><th>Catégorie</th><th>Montant prévu (FCFA)</th></tr>
+  {% for categorie, montant in lignes %}<tr><td>{{ categorie }}</td><td>{{ montant }}</td></tr>{% endfor %}
+  <tr><th>Total</th><th>{{ total }}</th></tr>
+</table>
+<p>Médiane sur {{ nb_mois }} mois d'historique. C'est une estimation : les fêtes et les dépenses
+rares (frais scolaires, santé) peuvent être sous-estimées.</p>
+{% else %}
+<p>Importez d'abord un relevé.</p>
+{% endif %}
+<a href="{% url 'accueil' %}">Retour</a>
