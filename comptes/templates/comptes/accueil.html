@@ -4,6 +4,7 @@
 <h1>Bonjour {{ user.username }}</h1>
 <p><a href="{% url 'importer' %}">Importer un relevé</a></p>
 <p><a href="{% url 'liste' %}">Mes transactions</a></p>
+<p><a href="{% url 'tableau' %}">Tableau de bord</a></p>
 <p><a href="{% url 'budget' %}">Budget prévu</a></p>
 <form method="post" action="{% url 'logout' %}">
   {% csrf_token %}

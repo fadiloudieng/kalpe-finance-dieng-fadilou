@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from .models import Transaction
 from .prevision import prevoir
+from .tableau import alerte
 
 
 class CloisonnementTests(TestCase):
@@ -87,3 +88,30 @@ class PrevisionTests(TestCase):
         reponse = self.client.get("/budget/")
         self.assertContains(reponse, "07/2026")
         self.assertEqual(reponse.context["total"], 50000)
+
+
+class TableauTests(TestCase):
+    def setUp(self):
+        self.awa = User.objects.create_user("awa")
+        for numero, (mois, montant) in enumerate([(5, 1000), (6, 9000)]):
+            Transaction.objects.create(
+                utilisateur=self.awa, date_heure=datetime(2026, mois, 5, tzinfo=dt_timezone.utc),
+                source="Wave", type_operation="inconnu", libelle="loyer", montant_fcfa=montant,
+                sens="debit", categorie="LOGEM", empreinte=str(numero),
+            )
+        self.client.force_login(self.awa)
+
+    def test_alerte_quand_le_plafond_est_depasse(self):
+        self.client.post("/tableau/", {"categorie": "LOGEM", "montant": "5000"})
+        self.assertContains(self.client.get("/tableau/"), "Plafond dépassé")
+
+    def test_filtre_de_periode(self):
+        reponse = self.client.get("/tableau/?de=2026-05&a=2026-05")
+        self.assertEqual(reponse.context["total"], 1000)
+
+    def test_cloisonnement(self):
+        self.client.force_login(User.objects.create_user("binta"))
+        self.assertEqual(self.client.get("/tableau/").context["total"], 0)
+
+    def test_bientot_atteint(self):
+        self.assertEqual(alerte(800, 1000, 0), "Bientôt atteint")

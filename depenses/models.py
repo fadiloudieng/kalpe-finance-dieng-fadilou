@@ -29,3 +29,15 @@ class Correction(models.Model):
     commerce = models.CharField(max_length=255)
     categorie = models.CharField(max_length=10)
     date = models.DateTimeField(auto_now_add=True)
+
+
+class Plafond(models.Model):
+    # Montant mensuel à ne pas dépasser, par utilisateur et par catégorie (EF8)
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    categorie = models.CharField(max_length=10)
+    montant_fcfa = models.PositiveBigIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["utilisateur", "categorie"], name="plafond_unique"),
+        ]

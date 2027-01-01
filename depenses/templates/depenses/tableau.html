@@ -1,0 +1,47 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau de bord</title>
+<style>
+  body { font-family: sans-serif; max-width: 700px; margin: auto; padding: 16px; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: 4px; text-align: left; }
+  .barre { background: #0b6e69; height: 14px; }
+  .alerte { color: #b00020; font-weight: bold; }
+</style>
+<a href="{% url 'accueil' %}">Retour</a>
+<h1>Tableau de bord</h1>
+<form method="get">
+  De <input type="month" name="de" value="{{ de }}">
+  à <input type="month" name="a" value="{{ a }}">
+  <button>Filtrer</button>
+</form>
+
+<h2>Alertes {% if dernier %}({{ dernier }}){% endif %}</h2>
+<table>
+  <tr><th>Catégorie</th><th>Dépensé</th><th>Plafond</th><th>Alerte</th></tr>
+  {% for categorie, depense, plafond, message in alertes %}
+  <tr><td>{{ categorie }}</td><td>{{ depense }}</td><td>{{ plafond }}</td>
+      <td class="alerte">{{ message|default:"-" }}</td></tr>
+  {% empty %}<tr><td colspan="4">Aucun plafond défini.</td></tr>{% endfor %}
+</table>
+<form method="post">
+  {% csrf_token %}
+  <select name="categorie">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>
+  <input type="number" name="montant" min="1" placeholder="Plafond en FCFA" required>
+  <button>Enregistrer le plafond</button>
+</form>
+
+<h2>Dépenses par mois (total : {{ total }} FCFA)</h2>
+<table>
+  {% for mois, montant, largeur in par_mois %}
+  <tr><td>{{ mois }}</td><td>{{ montant }}</td><td width="60%"><div class="barre" style="width:{{ largeur }}%"></div></td></tr>
+  {% empty %}<tr><td>Aucune dépense sur cette période.</td></tr>{% endfor %}
+</table>
+
+<h2>Dépenses par catégorie</h2>
+<table>
+  {% for categorie, montant, largeur in par_categorie %}
+  <tr><td>{{ categorie }}</td><td>{{ montant }}</td><td width="60%"><div class="barre" style="width:{{ largeur }}%"></div></td></tr>
+  {% endfor %}
+</table>

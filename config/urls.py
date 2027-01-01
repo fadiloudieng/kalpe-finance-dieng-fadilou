@@ -11,6 +11,7 @@ urlpatterns = [
     path("transactions/", depenses_views.liste, name="liste"),
     path("transactions/<int:pk>/corriger/", depenses_views.corriger, name="corriger"),
     path("budget/", depenses_views.budget, name="budget"),
+    path("tableau/", depenses_views.tableau, name="tableau"),
     path("importer/", depenses_views.importer, name="importer"),
     path("", views.accueil, name="accueil"),
     path("inscription/", views.inscription, name="inscription"),

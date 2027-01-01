@@ -9,7 +9,8 @@ from .classer import classer
 from .corrections import commerce
 from .importer import lire_releve
 from .prevision import CATEGORIES_DEPENSE, prevoir
-from .models import Correction, Transaction
+from .models import Correction, Plafond, Transaction
+from .tableau import alerte
 
 CATEGORIES = (
     "ALIM RESTO TRANSP LOGEM FACTURE TELECOM SANTE EDUC HABILL LOISIR "
@@ -97,4 +98,64 @@ def budget(request):
         "total": sum(montant for _, montant in lignes),
         "mois": f"{mois + 1:02d}/{annee}",
         "nb_mois": min(dernier - premier + 1, 12),
+    })
+
+
+def mois_de(date):
+    return f"{date.year}-{date.month:02d}"
+
+
+def avec_barres(totaux):
+    """[(nom, montant)] -> [(nom, montant, largeur de la barre en %)]."""
+    maximum = max((montant for _, montant in totaux), default=0)
+    return [(nom, montant, round(100 * montant / maximum) if maximum else 0) for nom, montant in totaux]
+
+
+@login_required
+def tableau(request):
+    if request.method == "POST":
+        categorie = request.POST.get("categorie")
+        montant = request.POST.get("montant", "")
+        if categorie in CATEGORIES_DEPENSE and montant.isdecimal() and int(montant) > 0:
+            Plafond.objects.update_or_create(
+                utilisateur=request.user, categorie=categorie,
+                defaults={"montant_fcfa": int(montant)},
+            )
+        return redirect("tableau")
+
+    classer(request.user)
+    debits = [
+        (mois_de(date), categorie, montant)
+        for date, categorie, montant in Transaction.objects.filter(
+            utilisateur=request.user, sens="debit", categorie__in=CATEGORIES_DEPENSE
+        ).values_list("date_heure", "categorie", "montant_fcfa")
+    ]
+    mois_connus = sorted({mois for mois, _, _ in debits})
+    de = request.GET.get("de") or (mois_connus[0] if mois_connus else "")
+    a = request.GET.get("a") or (mois_connus[-1] if mois_connus else "")
+    periode = [d for d in debits if de <= d[0] <= a]
+
+    par_mois = [(m, sum(x for mois, _, x in periode if mois == m)) for m in mois_connus if de <= m <= a]
+    par_categorie = [(c, sum(x for _, cat, x in periode if cat == c)) for c in CATEGORIES_DEPENSE]
+    par_categorie = sorted([p for p in par_categorie if p[1]], key=lambda p: -p[1])
+
+    # Alertes : sur le dernier mois de la période choisie
+    dernier = par_mois[-1][0] if par_mois else ""
+    alertes = []
+    for p in Plafond.objects.filter(utilisateur=request.user).order_by("categorie"):
+        historique = [
+            sum(x for mois, cat, x in debits if mois == m and cat == p.categorie)
+            for m in mois_connus if m <= dernier
+        ]
+        depense = sum(x for mois, cat, x in periode if mois == dernier and cat == p.categorie)
+        message = alerte(depense, p.montant_fcfa, prevoir(historique))
+        alertes.append((p.categorie, depense, p.montant_fcfa, message))
+
+    return render(request, "depenses/tableau.html", {
+        "de": de, "a": a, "dernier": dernier,
+        "par_mois": avec_barres(par_mois),
+        "par_categorie": avec_barres(par_categorie),
+        "total": sum(montant for _, montant in par_mois),
+        "alertes": alertes,
+        "categories": CATEGORIES_DEPENSE,
     })
